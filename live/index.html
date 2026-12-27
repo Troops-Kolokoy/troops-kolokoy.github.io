@@ -55,6 +55,12 @@ svg{width:100%;height:150px;display:block}
 .more{width:100%;margin-top:10px;background:transparent;color:var(--gold);border:1px solid #5e4710;border-radius:10px;padding:9px;font-weight:700;cursor:pointer}
 footer{color:var(--mut);font-size:11px;text-align:center;margin-top:18px;line-height:1.6}
 footer a{color:var(--gold)}
+.mt{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.mt th{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#9aa4b2;font-weight:600;text-align:left;padding:8px 4px;border-bottom:1px solid #232a36}
+.mt td{padding:10px 4px;border-bottom:1px solid #1c2230}
+.mt .r{text-align:right}.mt tfoot td{font-weight:700;border-bottom:0;color:#e8b428}
+.mt small{color:#9aa4b2;font-weight:400}
+.mnote{color:#9aa4b2;font-size:.78rem;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -94,6 +100,13 @@ footer a{color:var(--gold)}
   <section class="sec">
     <h2>Equity <small id="eqS"></small></h2>
     <svg id="eq" viewBox="0 0 520 150" preserveAspectRatio="none" role="img" aria-label="Equity curve"></svg>
+  </section>
+
+  <section class="sec">
+    <h2>Monthly results <small id="mSum"></small></h2>
+    <table class="mt"><thead><tr><th>Month</th><th class="r">Profit</th><th class="r">Gain</th><th class="r">Trades</th><th class="r">Win</th></tr></thead>
+      <tbody id="mRows"><tr><td colspan="5" class="none">—</td></tr></tbody><tfoot id="mFoot"></tfoot></table>
+    <p class="mnote">Real trades on this account, counted from the start date. Deposits and withdrawals are not counted as profit. Gain = profit ÷ balance at the start of that month.</p>
   </section>
 
   <section class="sec">
@@ -195,6 +208,7 @@ function renderHist(){
   const mNet = all.filter(t => t.d.getFullYear() === n.getFullYear() && t.d.getMonth() === n.getMonth()).reduce((s, t) => s + t.profit, 0);
   $("monName").textContent = "MONTH / " + MONTHS[n.getMonth()] + " " + n.getFullYear();
   $("monVal").textContent = usd(mNet); $("monVal").className = mNet >= 0 ? "up" : "dn";
+  renderMonths(all, start);
   // equity chart
   drawEq(pts);
   $("eqS").textContent = "from " + money(start) + " to " + money(eq);
@@ -218,6 +232,39 @@ function renderHist(){
   $("trades").innerHTML = html || `<p class="none">No closed trades in this period yet</p>`;
   $("more").style.display = rows.length > 15 && !SHOW_ALL ? "block" : "none";
   $("more").textContent = "See all " + rows.length + " trades";
+}
+
+const MSHORT = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function renderMonths(all, start){
+  let months = HIST.months;
+  if (!months || !months.length) {           // older EA: work it out from the trades sent
+    months = []; let run = start;
+    for (const t of all) {
+      const key = t.d.getFullYear() + "-" + String(t.d.getMonth() + 1).padStart(2, "0");
+      let m = months[months.length - 1];
+      if (!m || m.m !== key) { m = {m: key, profit: 0, start: run, trades: 0, wins: 0}; months.push(m); }
+      m.profit += t.profit; m.trades++; if (t.profit > 0) m.wins++; run += t.profit;
+    }
+  }
+  if (!months.length) { $("mRows").innerHTML = `<tr><td colspan="5" class="none">No closed trades yet</td></tr>`; $("mFoot").innerHTML = ""; $("mSum").textContent = ""; return; }
+  const n = new Date(), curKey = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
+  let tot = 0, tr = 0, w = 0, gsum = 0, full = 0, fullP = 0, fullG = 0;
+  const rows = months.map(m => {
+    const [y, mo] = m.m.split("-").map(Number);
+    const g = m.start > 0 ? m.profit / m.start * 100 : 0;
+    const cur = m.m === curKey;
+    tot += m.profit; tr += m.trades; w += m.wins; gsum += g;
+    if (!cur) { full++; fullP += m.profit; fullG += g; }
+    return `<tr><td>${MSHORT[mo - 1]} ${y}${cur ? " <small>so far</small>" : ""}</td>
+      <td class="r ${m.profit >= 0 ? "up" : "dn"}">${usd(m.profit)}</td>
+      <td class="r ${g >= 0 ? "up" : "dn"}">${g.toFixed(1)}%</td>
+      <td class="r">${m.trades}</td><td class="r">${m.trades ? Math.round(m.wins / m.trades * 100) : 0}%</td></tr>`;
+  });
+  $("mRows").innerHTML = rows.join("");
+  const avgN = full || months.length, avgP = full ? fullP / full : tot / months.length, avgG = full ? fullG / full : gsum / months.length;
+  $("mFoot").innerHTML = `<tr><td>Average / month${full ? "" : " <small>so far</small>"}</td><td class="r">${usd(avgP)}</td><td class="r">${avgG.toFixed(1)}%</td><td class="r">${Math.round(tr / months.length)}</td><td class="r"></td></tr>
+    <tr><td>Total</td><td class="r">${usd(tot)}</td><td class="r"></td><td class="r">${tr}</td><td class="r">${tr ? Math.round(w / tr * 100) : 0}%</td></tr>`;
+  $("mSum").textContent = months.length + (months.length === 1 ? " month" : " months");
 }
 
 function drawEq(pts){
@@ -244,8 +291,8 @@ async function pullHist(){ try { const j = await getJson("hist"); if (j) { HIST 
 // sample data so the page can be previewed before Firebase is set up (?demo or empty DB_URL)
 function sample(){
   const t = Math.floor(Date.now() / 1000), trades = []; let x = 0;
-  for (let i = 40; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const p = Math.round(((x / 233280) - 0.38) * 9000) / 100; trades.push({sym: "XAUUSDm", type: i % 3 ? "BUY" : "SELL", lots: 0.03, open: 3600 + i, close: Math.round((3600 + i + p / 3) * 100) / 100, openTime: t - i * 50000 - 5400, time: t - i * 50000, profit: p}); }
-  HIST = {start: t - 40 * 50000, startBalance: 500, serverOffset: 0, trades};
+  for (let i = 40; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const p = Math.round(((x / 233280) - 0.38) * 9000) / 100; trades.push({sym: "XAUUSDm", type: i % 3 ? "BUY" : "SELL", lots: 0.03, open: 3600 + i, close: Math.round((3600 + i + p / 3) * 100) / 100, openTime: t - i * 200000 - 5400, time: t - i * 200000, profit: p}); }
+  HIST = {start: t - 40 * 200000, startBalance: 500, serverOffset: 0, trades};
   NOW = {bot: "JS GOLD SESSION", account: "DEMO", broker: "Sample data", balance: 500 + trades.reduce((s, q) => s + q.profit, 0), equity: 0, floating: 12.4, serverOffset: 0, updated: t,
     positions: [{sym: "XAUUSDm", type: "BUY", lots: 0.03, open: 3612.40, now: 3616.53, time: t - 3600, profit: 12.4}]};
   NOW.equity = NOW.balance + NOW.floating;
