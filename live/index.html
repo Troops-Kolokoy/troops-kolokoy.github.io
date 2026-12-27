@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS Gold Live · Troops Kolokoy</title>
+<meta name="description" content="JS Gold Live: live trading results of the JS Gold Session gold bot, updated every few seconds from the MT5 account.">
+<style>
+:root{--bg:#0a0d14;--card:#121826;--card2:#182033;--edge:#2a3550;--gold:#e8b428;--gold2:#ffd666;--txt:#e8eaee;--mut:#97a0b2;--up:#00c47a;--dn:#ef4a4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#7a5a10,var(--gold));display:flex;align-items:center;justify-content:center;font-weight:900;color:#1a1306;font-size:16px}
+.brand b{display:block;color:var(--gold);letter-spacing:.5px;font-size:15px}
+.brand span{color:var(--mut);font-size:12px}
+.badge{margin-left:auto;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.6px}
+.badge.demo{background:#3a2d0a;color:var(--gold2);border:1px solid #6b5212}
+.badge.live{background:#0b3324;color:#7dffc4;border:1px solid #146b4a}
+.hero{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-bottom:12px}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(0,196,122,.6);animation:pulse 1.6s infinite}
+.dot.off{background:var(--mut);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,196,122,.6)}70%{box-shadow:0 0 0 9px rgba(0,196,122,0)}100%{box-shadow:0 0 0 0 rgba(0,196,122,0)}}
+h1{font-size:24px;line-height:1.2;margin:10px 0 6px}
+h1 em{color:var(--gold);font-style:italic}
+.sub{color:var(--mut);font-size:13px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 2px}
+.filters button{background:var(--card2);color:var(--txt);border:1px solid var(--edge);border-radius:10px;padding:8px 4px;font-size:12px;font-weight:600;cursor:pointer}
+.filters button.on{background:var(--gold);color:#1a1306;border-color:var(--gold)}
+.sec{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:14px;margin-bottom:12px}
+.sec h2{font-size:13px;color:var(--gold);letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.sec h2 small{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
+.pos{background:var(--card2);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
+.tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px}
+.tag.BUY{background:#0b3324;color:#7dffc4}.tag.SELL{background:#3d1214;color:#ff9a9a}
+.pos .l{font-size:13px}.pos .l small{display:block;color:var(--mut);font-size:11px}
+.pos .r{text-align:right;font-weight:800;font-size:16px}
+.pos .r small{display:block;color:var(--mut);font-size:11px;font-weight:500}
+.none{color:var(--mut);font-size:13px;padding:6px 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:var(--card2);border-radius:12px;padding:12px}
+.stat .k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:22px;font-weight:800;margin-top:2px}
+.stat .s{color:var(--mut);font-size:11px}
+.up{color:var(--up)}.dn{color:var(--dn)}.gold{color:var(--gold)}
+svg{width:100%;height:150px;display:block}
+.month{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#2a2108,#121826);border:1px solid #5e4710;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:800}
+.month span:first-child{color:var(--gold);font-size:13px;letter-spacing:.4px}
+.day{color:var(--mut);font-size:12px;margin:12px 0 6px;display:flex;justify-content:space-between}
+.tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #1e2639;font-size:13px}
+.tr small{color:var(--mut);font-size:11px;display:block}
+.tr .p{font-weight:800;text-align:right}
+.more{width:100%;margin-top:10px;background:transparent;color:var(--gold);border:1px solid #5e4710;border-radius:10px;padding:9px;font-weight:700;cursor:pointer}
+footer{color:var(--mut);font-size:11px;text-align:center;margin-top:18px;line-height:1.6}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">TK</div>
+    <div class="brand"><b id="bot">JS GOLD LIVE</b><span>JS Gold Session bot · live results · XAUUSD</span></div>
+    <div id="badge" class="badge demo">DEMO</div>
+  </header>
+
+  <section class="hero">
+    <div class="status"><i id="dot" class="dot off"></i><span id="upd">connecting…</span></div>
+    <h1>Trading right now, <em>not just a backtest.</em></h1>
+    <p class="sub" id="heroTxt">This panel reads the account directly and updates every few seconds: every open trade, every win, every loss.</p>
+    <div class="filters" id="filters">
+      <button data-f="all">All</button><button data-f="today">Today</button><button data-f="yday">Yesterday</button>
+      <button data-f="7d">Last 7 days</button><button data-f="month" class="on">This month</button><button data-f="lmonth">Last month</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Trade open right now <small id="posCount"></small></h2>
+    <div id="positions"><p class="none">—</p></div>
+  </section>
+
+  <div class="month"><span id="monName">MONTH / —</span><span id="monVal">—</span></div>
+
+  <section class="sec">
+    <div class="grid">
+      <div class="stat"><div class="k">Balance</div><div class="v" id="bal">—</div><div class="s" id="balS"></div></div>
+      <div class="stat"><div class="k">Gain</div><div class="v" id="gain">—</div><div class="s" id="gainS"></div></div>
+      <div class="stat"><div class="k">Win rate</div><div class="v" id="wr">—</div><div class="s" id="wrS"></div></div>
+      <div class="stat"><div class="k">Worst drawdown</div><div class="v" id="dd">—</div><div class="s">closed trades, peak to low</div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Equity <small id="eqS"></small></h2>
+    <svg id="eq" viewBox="0 0 520 150" preserveAspectRatio="none" role="img" aria-label="Equity curve"></svg>
+  </section>
+
+  <section class="sec">
+    <h2><span id="trTitle">Trades</span> <small id="trSum"></small></h2>
+    <div id="trades"><p class="none">—</p></div>
+    <button class="more" id="more" style="display:none">See all trades</button>
+  </section>
+
+  <footer>
+    <span id="acct"></span><br>
+    Times are shown in your local time. Trading carries risk; past results do not guarantee future profits.<br>
+    <a href="https://t.me/TroopsKolokoy1">Join Troops Kolokoy on Telegram</a>
+  </footer>
+</div>
+
+<script>
+// ===== SETTINGS: put your Firebase URL and the same feed name as in the EA =====
+const DB_URL  = "https://troop-kolokoy-signal-default-rtdb.asia-southeast1.firebasedatabase.app";
+const FEED_ID = "js-gold-live";     // same as InpFeedId in JS_Gold_Live EA
+// ==============================================================================
+
+const $ = id => document.getElementById(id);
+const usd = v => (v < 0 ? "-$" : "+$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const money = v => "$" + v.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+let NOW = null, HIST = null, FILTER = "month", SHOW_ALL = false;
+const DEMO = !DB_URL || new URLSearchParams(location.search).has("demo");
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toDate(serverSecs, off){ return new Date((serverSecs - (off || 0)) * 1000); }   // MT5 server time -> real time
+function fmtTime(d){ return d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}); }
+function fmtDay(d){ return d.toLocaleDateString([], {weekday: "short", day: "numeric", month: "short"}); }
+function sameDay(a, b){ return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+
+function inFilter(d){
+  const n = new Date(), s = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (FILTER === "all") return true;
+  if (FILTER === "today") return d >= s;
+  if (FILTER === "yday") { const y = new Date(s); y.setDate(y.getDate() - 1); return d >= y && d < s; }
+  if (FILTER === "7d") { const w = new Date(s); w.setDate(w.getDate() - 6); return d >= w; }
+  if (FILTER === "month") return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth();
+  if (FILTER === "lmonth") { const lm = new Date(n.getFullYear(), n.getMonth() - 1, 1); return d.getFullYear() === lm.getFullYear() && d.getMonth() === lm.getMonth(); }
+  return true;
+}
+const FNAME = {all: "All trades", today: "Trades today", yday: "Trades yesterday", "7d": "Last 7 days", month: "Trades this month", lmonth: "Trades last month"};
+
+function renderNow(){
+  if (!NOW) return;
+  $("bot").textContent = "JS GOLD LIVE";
+  const live = NOW.account === "LIVE";
+  $("badge").textContent = live ? "LIVE ACCOUNT" : "DEMO ACCOUNT";
+  $("badge").className = "badge " + (live ? "live" : "demo");
+  $("heroTxt").textContent = "This panel reads our " + (live ? "live" : "demo") + " MT5 account directly and updates every few seconds: every open trade, every win, every loss.";
+  const age = Math.max(0, Math.round(Date.now() / 1000 - NOW.updated));
+  const fresh = age < 90;
+  $("dot").className = "dot" + (fresh ? "" : " off");
+  $("upd").textContent = fresh ? "Live account feed · updated " + (age < 5 ? "just now" : age + "s ago") : "Feed paused · last update " + new Date(NOW.updated * 1000).toLocaleString();
+  const pos = NOW.positions || [];
+  $("posCount").textContent = pos.length ? pos.length + " open · " + usd(NOW.floating) : "";
+  $("positions").innerHTML = pos.length ? pos.map(p => {
+    const d = toDate(p.time, NOW.serverOffset);
+    return `<div class="pos"><span class="tag ${p.type}">${p.type}</span>
+      <div class="l">${esc(p.sym)} · ${p.lots} lots<small>opened ${fmtDay(d)} ${fmtTime(d)} · open ${p.open}</small></div>
+      <div class="r ${p.profit >= 0 ? "up" : "dn"}">${usd(p.profit)}<small>price now ${p.now}</small></div></div>`;
+  }).join("") : `<p class="none">No open trade right now · waiting for the next setup</p>`;
+  $("bal").textContent = money(NOW.balance);
+  $("balS").textContent = "equity " + money(NOW.equity);
+  $("acct").textContent = (live ? "Live" : "Demo") + " account · " + (NOW.broker || "") + " · MT5";
+}
+
+function renderHist(){
+  if (!HIST || !NOW) return;
+  const off = HIST.serverOffset || 0;
+  const all = (HIST.trades || []).map(t => ({...t, d: toDate(t.time, off)})).sort((a, b) => a.d - b.d);
+  // starting balance: from EA, or balance minus all closed profit
+  const totalP = all.reduce((s, t) => s + t.profit, 0);
+  const start = HIST.startBalance > 0 ? HIST.startBalance : (NOW.balance - totalP);
+  // equity curve + worst drawdown (closed trades)
+  let eq = start, peak = start, worst = 0; const pts = [start];
+  for (const t of all) { eq += t.profit; pts.push(eq); peak = Math.max(peak, eq); worst = Math.max(worst, peak > 0 ? (peak - eq) / peak : 0); }
+  $("dd").textContent = (worst * 100).toFixed(1) + "%";
+  // filtered set
+  const sel = all.filter(t => inFilter(t.d));
+  const net = sel.reduce((s, t) => s + t.profit, 0);
+  const wins = sel.filter(t => t.profit > 0).length;
+  const before = all.filter(t => sel.length && t.d < sel[0].d).reduce((s, t) => s + t.profit, start);
+  $("gain").textContent = (before > 0 ? (net / before * 100) : 0).toFixed(1) + "%";
+  $("gain").className = "v " + (net >= 0 ? "up" : "dn");
+  $("gainS").textContent = usd(net) + " · " + FNAME[FILTER].toLowerCase();
+  $("wr").textContent = sel.length ? Math.round(wins / sel.length * 100) + "%" : "—";
+  $("wrS").textContent = "of " + sel.length + " closed trades";
+  // this month line ($ per month, month name)
+  const n = new Date();
+  const mNet = all.filter(t => t.d.getFullYear() === n.getFullYear() && t.d.getMonth() === n.getMonth()).reduce((s, t) => s + t.profit, 0);
+  $("monName").textContent = "MONTH / " + MONTHS[n.getMonth()] + " " + n.getFullYear();
+  $("monVal").textContent = usd(mNet); $("monVal").className = mNet >= 0 ? "up" : "dn";
+  // equity chart
+  drawEq(pts);
+  $("eqS").textContent = "from " + money(start) + " to " + money(eq);
+  // trade list, newest first, grouped by day
+  $("trTitle").textContent = FNAME[FILTER] + " (" + sel.length + ")";
+  $("trSum").textContent = wins + " won · " + (sel.length - wins) + " lost · " + usd(net);
+  const rows = sel.slice().reverse();
+  const show = SHOW_ALL ? rows : rows.slice(0, 15);
+  let html = "", lastDay = null;
+  for (const t of show) {
+    if (!lastDay || !sameDay(lastDay, t.d)) {
+      const dayNet = rows.filter(x => sameDay(x.d, t.d)).reduce((s, x) => s + x.profit, 0);
+      html += `<div class="day"><span>${sameDay(t.d, n) ? "Today, " : ""}${fmtDay(t.d)}</span><span class="${dayNet >= 0 ? "up" : "dn"}">${usd(dayNet)}</span></div>`;
+      lastDay = t.d;
+    }
+    const od = t.openTime ? toDate(t.openTime, off) : null;
+    html += `<div class="tr"><span class="tag ${t.type}">${t.type}</span>
+      <div>${od ? fmtTime(od) + " – " : ""}${fmtTime(t.d)} · ${t.lots} lots<small>${t.open || "—"} → ${t.close}</small></div>
+      <div class="p ${t.profit >= 0 ? "up" : "dn"}">${usd(t.profit)}</div></div>`;
+  }
+  $("trades").innerHTML = html || `<p class="none">No closed trades in this period yet</p>`;
+  $("more").style.display = rows.length > 15 && !SHOW_ALL ? "block" : "none";
+  $("more").textContent = "See all " + rows.length + " trades";
+}
+
+function drawEq(pts){
+  const W = 520, H = 150, pad = 8;
+  if (pts.length < 2) { $("eq").innerHTML = ""; return; }
+  const mn = Math.min(...pts), mx = Math.max(...pts), rg = (mx - mn) || 1;
+  const xy = pts.map((v, i) => [pad + i * (W - 2 * pad) / (pts.length - 1), H - pad - (v - mn) / rg * (H - 2 * pad)]);
+  const line = xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const area = line + ` L${xy[xy.length - 1][0].toFixed(1)},${H} L${xy[0][0].toFixed(1)},${H} Z`;
+  const last = xy[xy.length - 1];
+  $("eq").innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b428" stop-opacity=".35"/><stop offset="1" stop-color="#e8b428" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="#e8b428" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#ffd666"/>`;
+}
+
+async function getJson(path){
+  const r = await fetch(DB_URL.replace(/\/$/, "") + "/live/" + encodeURIComponent(FEED_ID) + "/" + path + ".json", {cache: "no-store"});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function pullNow(){ try { const j = await getJson("now"); if (j) { NOW = j; renderNow(); renderHist(); } } catch (e) { $("upd").textContent = "Can't reach the live feed right now"; } }
+async function pullHist(){ try { const j = await getJson("hist"); if (j) { HIST = j; renderHist(); } } catch (e) {} }
+
+// sample data so the page can be previewed before Firebase is set up (?demo or empty DB_URL)
+function sample(){
+  const t = Math.floor(Date.now() / 1000), trades = []; let x = 0;
+  for (let i = 40; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const p = Math.round(((x / 233280) - 0.38) * 9000) / 100; trades.push({sym: "XAUUSDm", type: i % 3 ? "BUY" : "SELL", lots: 0.03, open: 3600 + i, close: Math.round((3600 + i + p / 3) * 100) / 100, openTime: t - i * 50000 - 5400, time: t - i * 50000, profit: p}); }
+  HIST = {start: t - 40 * 50000, startBalance: 500, serverOffset: 0, trades};
+  NOW = {bot: "JS GOLD SESSION", account: "DEMO", broker: "Sample data", balance: 500 + trades.reduce((s, q) => s + q.profit, 0), equity: 0, floating: 12.4, serverOffset: 0, updated: t,
+    positions: [{sym: "XAUUSDm", type: "BUY", lots: 0.03, open: 3612.40, now: 3616.53, time: t - 3600, profit: 12.4}]};
+  NOW.equity = NOW.balance + NOW.floating;
+  renderNow(); renderHist();
+  $("upd").textContent = "Preview with sample data · add your Firebase URL to go live";
+}
+
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  FILTER = b.dataset.f; SHOW_ALL = false;
+  document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b));
+  renderHist();
+});
+$("more").addEventListener("click", () => { SHOW_ALL = true; renderHist(); });
+
+if (DEMO) sample();
+else { pullHist().then(pullNow); setInterval(pullNow, 5000); setInterval(pullHist, 30000); setInterval(renderNow, 1000); }
+</script>
+</body>
+</html>
